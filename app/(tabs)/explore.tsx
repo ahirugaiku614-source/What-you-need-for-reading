@@ -1,3 +1,4 @@
+import { useFontSize } from '@/context/FontSizeContext';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from '@react-navigation/native';
@@ -25,6 +26,7 @@ export default function ExploreScreen() {
   const [activeMemoId, setActiveMemoId] = useState<string | null>(null); // タグ編集中のメモID
   
   const isFocused = useIsFocused();
+  const { fontSize } = useFontSize();
 
   // 端末からメモを読み込む
   const loadMemos = async () => {
@@ -143,31 +145,31 @@ export default function ExploreScreen() {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={[styles.badge, isTextMode ? styles.badgeText : styles.badgeDict]}>
-            <Text style={styles.badgeLabel}>{isTextMode ? '文章クリップ' : '辞書検索'}</Text>
+            <Text style={[styles.badgeLabel,{fontSize:fontSize.labe}]}>{isTextMode ? '文章クリップ' : '辞書検索'}</Text>
           </View>
-          <Text style={styles.dateText}>{item.createdAt}</Text>
+          <Text style={[styles.dateText,{fontSize:fontSize.labe}]}>{item.createdAt}</Text>
           <TouchableOpacity onPress={() => deleteMemo(item.id)} style={styles.deleteButton}>
-            <Text style={styles.deleteButtonText}>削除</Text>
+            <Text style={[styles.deleteButtonText,{fontSize:fontSize.labe}]}>削除</Text>
           </TouchableOpacity>
         </View>
 
         {!isTextMode && (
           <>
             <View style={styles.section}>
-              <Text style={styles.label}>【元の文字】</Text>
-              <Text style={styles.wordText}>{item.word}</Text>
+              <Text style={[styles.label,{fontSize:fontSize.labe}]}>【元の文字】</Text>
+              <Text style={[styles.wordText,{fontSize:fontSize.body}]}>{item.word}</Text>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.label}>【読み方】</Text>
-              <Text style={styles.readingText}>{item.reading}</Text>
+              <Text style={[styles.label,{fontSize:fontSize.labe}]}>【読み方】</Text>
+              <Text style={[styles.readingText,{fontSize:fontSize.body}]}>{item.reading}</Text>
             </View>
           </>
         )}
 
         <View style={styles.section}>
-          <Text style={styles.label}>{isTextMode ? '【抜き出した文章】' : '【意味・概要】'}</Text>
-          <Text style={styles.meaningText}>{item.meaning}</Text>
+          <Text style={[styles.label,{fontSize:fontSize.labe}]}>{isTextMode ? '【抜き出した文章】' : '【意味・概要】'}</Text>
+          <Text style={[styles.meaningText,{fontSize:fontSize.body}]}>{item.meaning}</Text>
         </View>
 
         {/*タグ表示・編集エリア */}
@@ -175,7 +177,7 @@ export default function ExploreScreen() {
           <View style={styles.tagContainer}>
             {(item.tags || []).map((tag) => (
               <View key={tag} style={styles.tagBadge}>
-                <Text style={styles.tagText}>#{tag}</Text>
+                <Text style={[styles.tagText,{fontSize:fontSize.labe}]}>#{tag}</Text>
                 <TouchableOpacity onPress={() => removeTag(item.id, tag)} style={styles.deleteTagButton}>
                   <Text style={styles.deleteTagButtonText}>×</Text>
                 </TouchableOpacity>
@@ -184,7 +186,7 @@ export default function ExploreScreen() {
 
             {activeMemoId !== item.id ? (
               <TouchableOpacity style={styles.addTagButton} onPress={() => setActiveMemoId(item.id)}>
-                <Text style={styles.addTagButtonText}>＋ タグ追加</Text>
+                <Text style={[styles.addTagButtonText,{fontSize:fontSize.labe}]}>＋ タグ追加</Text>
               </TouchableOpacity>
             ) : (
               <View style={styles.tagInputRow}>
@@ -212,37 +214,15 @@ export default function ExploreScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>保存された履歴・メモ</Text>
+      <Text style={[styles.title,{fontSize:fontSize.title}]}>保存された履歴・メモ</Text>
       <View style={styles.header}>
               <TouchableOpacity style={styles.backButton} onPress={() => router.replace('/')}>
                 <Ionicons name="chevron-back" size={15} color="#1A365D" />
-                <Text style={styles.backButtonText}>ホーム</Text>
+                <Text style={[styles.backButtonText,{fontSize:fontSize.labe}]}>ホーム</Text>
               </TouchableOpacity>
             </View>
 
-      {/* 元々のタブメニュー */}
-      <View style={styles.tabContainer}>
-        <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'all' && styles.activeTabButton]} 
-          onPress={() => { setActiveTab('all'); setSelectedTag(null); }}
-        >
-          <Text style={[styles.tabButtonText, activeTab === 'all' && styles.activeTabButtonText]}>すべて</Text>
-        </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'dictionary' && styles.activeTabButton]} 
-          onPress={() => { setActiveTab('dictionary'); setSelectedTag(null); }}
-        >
-          <Text style={[styles.tabButtonText, activeTab === 'dictionary' && styles.activeTabButtonText]}>辞書・漢字</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'text' && styles.activeTabButton]} 
-          onPress={() => { setActiveTab('text'); setSelectedTag(null); }}
-        >
-          <Text style={[styles.tabButtonText, activeTab === 'text' && styles.activeTabButtonText]}>文章抽出</Text>
-        </TouchableOpacity>
-      </View>
 
       {/* タグ絞り込み検索バー */}
       {allTags.length > 0 && (
@@ -270,7 +250,7 @@ export default function ExploreScreen() {
       {/* フィルターをかけた後のリストを表示 */}
       {getFilteredMemos().length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>
+          <Text style={[styles.emptyText,{fontSize:fontSize.body}]}>
             {selectedTag ? `「#${selectedTag}」の履歴は\nまだありません。` : 'このカテゴリーの履歴は\nまだありません。'}
           </Text>
         </View>

@@ -3,22 +3,32 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { FontSizeProvider } from '@/context/FontSizeContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <FontSizeProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        
+        <Stack>
+          {/* メインのタブ画面 */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          
+          {/* もともとあったモーダル画面 */}
+          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+
+          {/* 新しく追加した設定画面 */}
+          <Stack.Screen name="settings" options={{ title: '設定', headerBackTitle: '戻る' }} />
+          
+          {/* ページが見つからない時の画面 */}
+          <Stack.Screen name="+not-found" />
+        </Stack>
+        
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    </FontSizeProvider>
   );
 }

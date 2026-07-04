@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -5,7 +6,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, LayoutChangeEvent, PanResponder, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useFontSize } from '@/context/FontSizeContext';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -22,6 +23,8 @@ export default function CameraScreen() {
 
   //ズーム倍率管理
   const [zoom, setZoom] = useState(0);
+
+  const { fontSize } = useFontSize();
 
   //Wikipedia REST APIを使って、日本語の意味を取得する関数
   const handleExtractedText = async (text: string) => {
@@ -119,9 +122,10 @@ export default function CameraScreen() {
 
    if (currentMode === 'meaning') {
       alert(`言葉の意味（Memo画面に保存しました）\n\n対象：${cleanedText}\n\n${extract}`);
+      
     }
 
-    return
+    return;
 
   } catch (error) {
     console.error('Wikipedia REST API検索エラー:', error);
@@ -184,7 +188,7 @@ const getReadingFromYahoo=async(cleanedText:String)=> {
     const existingMemos = existingMemosJson ? JSON.parse(existingMemosJson) : [];
     await AsyncStorage.setItem('dictionary_memos', JSON.stringify([newMemo, ...existingMemos]));
 
-
+    return;
   }catch(error){
     console.error('Yahoo! API エラー:', error);
     await callGeminiFallback(cleanedText);

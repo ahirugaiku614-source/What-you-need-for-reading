@@ -30,6 +30,10 @@ export default function HomeScreen() {
                 <Text style={style.buttonText}>メモ</Text>
             </TouchableOpacity>
 
+            <TouchableOpacity style={style.button} onPress={()=> router.push('/settings')}>
+                <Text style={style.buttonText}>設定</Text>
+            </TouchableOpacity>
+
           
             <View style={style.descriptionBox}>
                 <Text style={style.descriptionText}>
