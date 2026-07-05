@@ -1,3 +1,4 @@
+import { useFontSize } from '@/context/FontSizeContext';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -6,7 +7,6 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, LayoutChangeEvent, PanResponder, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useFontSize } from '@/context/FontSizeContext';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -300,7 +300,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
         const initial = dragStartBox.current;
         const { dx, dy } = gestureState;
         const container = containerSizeRef.current;
-        const minSize = 80;
+        const minSize = 60;
 
         let newTop = initial.top;
         let newLeft = initial.left;
@@ -458,7 +458,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
       console.log('文字の抜き出しに成功しました！:', extractedText);
       await handleExtractedText(extractedText);
 
-
+      return 0;
     } catch (error) {
       console.error('切り抜き失敗:', error);
       alert('エラーが発生しました');

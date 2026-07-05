@@ -221,6 +221,30 @@ export default function ExploreScreen() {
                 <Text style={[styles.backButtonText,{fontSize:fontSize.labe}]}>ホーム</Text>
               </TouchableOpacity>
             </View>
+          
+       {/* タブメニュー */}
+      <View style={styles.tabContainer}>
+        <TouchableOpacity 
+          style={[styles.tabButton, activeTab === 'all' && styles.activeTabButton]} 
+          onPress={() => { setActiveTab('all'); setSelectedTag(null); }}
+        >
+          <Text style={[styles.tabButtonText, activeTab === 'all' && styles.activeTabButtonText]}>すべて</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[styles.tabButton, activeTab === 'dictionary' && styles.activeTabButton]} 
+          onPress={() => { setActiveTab('dictionary'); setSelectedTag(null); }}
+        >
+          <Text style={[styles.tabButtonText, activeTab === 'dictionary' && styles.activeTabButtonText]}>辞書・漢字</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[styles.tabButton, activeTab === 'text' && styles.activeTabButton]} 
+          onPress={() => { setActiveTab('text'); setSelectedTag(null); }}
+        >
+          <Text style={[styles.tabButtonText, activeTab === 'text' && styles.activeTabButtonText]}>文章抽出</Text>
+        </TouchableOpacity>
+      </View>
 
 
 

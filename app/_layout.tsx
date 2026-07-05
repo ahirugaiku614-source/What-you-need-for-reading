@@ -23,8 +23,6 @@ export default function RootLayout() {
           {/* 新しく追加した設定画面 */}
           <Stack.Screen name="settings" options={{ title: '設定', headerBackTitle: '戻る' }} />
           
-          {/* ページが見つからない時の画面 */}
-          <Stack.Screen name="+not-found" />
         </Stack>
         
         <StatusBar style="auto" />
