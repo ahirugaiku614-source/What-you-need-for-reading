@@ -6,7 +6,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
-import { Button, LayoutChangeEvent, PanResponder, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Button, LayoutChangeEvent, Modal, PanResponder, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -23,6 +23,11 @@ export default function CameraScreen() {
 
   //ズーム倍率管理
   const [zoom, setZoom] = useState(0);
+
+  // 文字選択機能のためのステート
+  const [fullRecognizedText, setFullRecognizedText] = useState(''); // 認識した全テキスト
+  const [showSelectionModal, setShowSelectionModal] = useState(false); // 選択画面の表示スイッチ
+  const [selectedText, setSelectedText] = useState(''); // ユーザーが選んだテキスト
 
   const { fontSize } = useFontSize();
 
@@ -456,9 +461,14 @@ const callGeminiFallback=async(cleanedText:String)=>{
       const extractedText = await recognizeTextFromImage(base64Image);
 
       console.log('文字の抜き出しに成功しました！:', extractedText);
-      await handleExtractedText(extractedText);
+
+      //抜き出したテキストを保存、モーダルを開く
+      setFullRecognizedText(extractedText);
+      setSelectedText(extractedText); // 初期値として全体を選択状態にしておく
+      setShowSelectionModal(true);
 
       return 0;
+
     } catch (error) {
       console.error('切り抜き失敗:', error);
       alert('エラーが発生しました');
@@ -801,6 +811,64 @@ const callGeminiFallback=async(cleanedText:String)=>{
           <View style={styles.captureButtonInner} />
         </TouchableOpacity>
       </View>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={showSelectionModal}
+        onRequestClose={() => setShowSelectionModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={[styles.modalTitle, { fontSize: fontSize.title }]}>
+              調べたい文字を選択してください
+            </Text>
+            <Text style={styles.modalSubTitle}>
+              文字を長押し（またはダブルタップ）すると、好きな範囲を選択できます。
+            </Text>
+
+            {/* スクロール可能な文字選択エリア */}
+            <ScrollView style={styles.modalScrollView}>
+             <TextInput
+               editable={false}                   // 編集はできないようにする
+               multiline={true}                   // 複数行の表示を許可
+               value={fullRecognizedText}         // カメラで読み取った全文章
+               style={[styles.modalTextInput, { fontSize: fontSize.body }]} 
+               onSelectionChange={(event) => {
+                  // ユーザーが選択した範囲の文字をリアルタイムに取得
+                  const { start, end } = event.nativeEvent.selection;
+                  const selected = fullRecognizedText.substring(start, end);
+                  setSelectedText(selected);
+              }}
+            />
+            </ScrollView>
+
+            {/* 下部のボタンエリア */}
+            <View style={styles.modalButtonContainer}>
+              <TouchableOpacity
+                style={styles.modalCancelButton}
+                onPress={() => setShowSelectionModal(false)}
+              >
+                <Text style={styles.modalCancelButtonText}>キャンセル</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmButton}
+                onPress={async () => {
+                  if (!selectedText.trim()) {
+                    alert('文字が選択されていません。');
+                    return;
+                  }
+                  setShowSelectionModal(false); // 選択画面を閉じる
+                  await handleExtractedText(selectedText); //  選ばれた文字だけでAPI検索を実行！
+                }}
+              >
+                <Text style={styles.modalConfirmButtonText}>この文字で検索</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       
     </View>
   );
@@ -1023,4 +1091,79 @@ const styles = StyleSheet.create({
     marginLeft:5
   },
 
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)', // 背景を暗くする
+    justifyContent: 'flex-end',            // 画面の下側に寄せる
+  },
+  modalContainer: {
+    backgroundColor: '#F7F4EB',            // アプリ全体のトーンに合わせた背景色
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    height: '70%',                         // 画面の下側70%の高さにする
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 10,
+  },
+  modalTitle: {
+    fontWeight: 'bold',
+    color: '#1A365D',
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  modalSubTitle: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  modalScrollView: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 10,
+    marginBottom: 20,
+  },
+  modalTextInput: {
+    color: '#2D3748',
+    lineHeight: 26,
+  },
+  modalButtonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: 10,
+  },
+  modalCancelButton: {
+    flex: 1,
+    backgroundColor: '#E2E8F0',
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginRight: 10,
+    alignItems: 'center',
+  },
+  modalCancelButtonText: {
+    color: '#4A5568',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  modalConfirmButton: {
+    flex: 2,
+    backgroundColor: '#00E676', // カメラ枠と同じネオングリーン
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  modalConfirmButtonText: {
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
 });
+
+
