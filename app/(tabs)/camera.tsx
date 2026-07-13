@@ -14,7 +14,7 @@ export default function CameraScreen() {
   // 現在のモード（meanign=単語帳用、kanji=漢字用、text=メモ用）
   const [currentMode, setCurrenMode] = useState<'meaning' | 'kanji' | 'text'>('text');
   // スキャン枠の座標とサイズ
- const [box, setBox] = useState({ top: 150, left: 150, width: 50, height: 50 });
+  const [box, setBox] = useState({ top: 150, left: 150, width: 50, height: 50 });
   // コンテナのサイズ（onLayoutで取得）
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
 
@@ -103,12 +103,6 @@ export default function CameraScreen() {
     }
     let possibleReading="---"
     // モードごとに表示を切り替え
-
-      
-   if (currentMode === 'meaning') {
-      //  意味検索モード
-      alert(`Wikipediaによる言葉の概要\n\n対象：${cleanedText}\n\n${extract}`);
-    }
 
     const newMemo={
       id:Date.now().toString(), //消去するとき用のID
@@ -800,7 +794,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
                 { left: `${(zoom / 0.3) * 100}%` }
               ]}
               hitSlop={{ top: 40, bottom: 40, left: 40, right: 40 }}
-              pointerEvents="none" //つまみ自身がタッチイベントを吸い取らないようにしてブレを防群
+              pointerEvents="none" //つまみ自身がタッチイベントを吸い取らないようにしてブレを防止
             />
           </View>
           <Text style={styles.sliderLabel}>🔎 3x</Text>
@@ -811,7 +805,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
           <View style={styles.captureButtonInner} />
         </TouchableOpacity>
       </View>
-
+      
       <Modal
         animationType="slide"
         transparent={true}
@@ -842,7 +836,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
               }}
             />
             </ScrollView>
-
+              
             {/* 下部のボタンエリア */}
             <View style={styles.modalButtonContainer}>
               <TouchableOpacity
@@ -851,7 +845,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
               >
                 <Text style={styles.modalCancelButtonText}>キャンセル</Text>
               </TouchableOpacity>
-
+              
               <TouchableOpacity
                 style={styles.modalConfirmButton}
                 onPress={async () => {
@@ -863,7 +857,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
                   await handleExtractedText(selectedText); //  選ばれた文字だけでAPI検索を実行
                 }}
               >
-                <Text style={styles.modalConfirmButtonText}>この文字で検索</Text>
+                <Text style={styles.modalConfirmButtonText}>この文字を検索・抽出</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1057,7 +1051,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#00E676', // 枠線と同じ視認性の高いネオングリーン
+    backgroundColor: '#00E676', // 枠線と同じネオングリーン
     marginLeft: -10, // つまみの中心を合わせるための調整
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },

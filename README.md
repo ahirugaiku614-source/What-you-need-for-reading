@@ -48,3 +48,52 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+# カメラ文字認識 辞書検索アプリ (仮称) 👋
+
+スマートフォンのカメラで撮影した画像から文字を認識（OCR）し、ユーザーが選んだ単語や文章を各種API（Wikipedia / Yahoo / Geminiなど）を介して一瞬で検索・保存できるExpo/React Nativeアプリです。
+
+手ブレや小さな文字でも正確に調べられるよう、撮影後にテキストを範囲選択できる機能を搭載しています。
+
+## ✨ 主な機能
+
+- **高精度なカメラ文字認識（OCR）**: Google Cloud Vision API を利用し、縦書き・横書きを問わず文字を抽出します。
+- **文字の範囲選択機能**: 撮影後、認識された全文章から調べたい単語だけを長押しで自由に変更・選択できます。
+- **スマートなローディング表示**: 文字認識中は独自のインジケーターが表示され、ユーザーのストレスを軽減します。
+- **多様な検索エンジン連動**: モード切り替えにより、Wikipedia、Yahoo、Gemini（AI）など最適な検索に繋げます。
+- **フォントサイズ連動**: アプリ内の設定変更に合わせて、文字選択画面のテキストサイズも自動で変化します。
+- **完全ローディング（オフライン保存）**: 履歴データは端末内の `AsyncStorage` に保存されるため、オフラインでも過去のメモを快適に閲覧できます。
+
+## 🚀 動作方法（環境構築）
+
+他の開発者がこのプロジェクトを手元で動かすための手順です。
+
+### 1. 前提条件
+手元のパソコンに **Node.js** がインストールされている必要があります。
+
+### 2. リポジトリのクローン
+```bash
+git clone [https://github.com/ユーザー名/リポジトリ名.git](https://github.com/ユーザー名/リポジトリ名.git)
+cd リポジトリ名
+
+3. ライブラリのインストール
+Bash
+npm install
+
+4. 環境変数の設定
+プロジェクトのルートディレクトリ（package.jsonと同じ階層）に .env ファイルを作成し、各自で取得したAPIキーを設定してください。
+
+# .env の記述例
+EXPO_PUBLIC_GOOGLE_VISION_API_KEY=your_api_key_here
+EXPO_PUBLIC_GEMINI_API_KEY=your_api_key_here
+EXPO_PUBLIC_YAHOO_CLIENT_ID=your_api_key_here
+
+5. アプリの起動
+
+Bash
+npx expo start
+ターミナルに表示されるQRコードを、スマートフォンのカメラまたは「Expo Go」アプリでスキャンして起動してください。
+
+
+
+
