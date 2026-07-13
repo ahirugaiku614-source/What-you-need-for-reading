@@ -385,7 +385,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
     const API_KEY = process.env.EXPO_PUBLIC_GOOGLE_VISION_API_KEY;
     const url = `https://vision.googleapis.com/v1/images:annotate?key=${process.env.EXPO_PUBLIC_GOOGLE_VISION_API_KEY}`;
     
-   const response=await fetch(url,{
+    const response=await fetch(url,{
     method:'POST',
     headers:{'Content-Type': 'application/json'},
     body:JSON.stringify({
@@ -457,7 +457,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
       await FileSystem.deleteAsync(photo.uri, { idempotent: true }).catch(() => { });
 
       //切り抜いた画像から文字の抜き出し
-      alert('文字を認識中...');
+      console.log('文字を認識中...');
       const extractedText = await recognizeTextFromImage(base64Image);
 
       console.log('文字の抜き出しに成功しました！:', extractedText);
@@ -860,7 +860,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
                     return;
                   }
                   setShowSelectionModal(false); // 選択画面を閉じる
-                  await handleExtractedText(selectedText); //  選ばれた文字だけでAPI検索を実行！
+                  await handleExtractedText(selectedText); //  選ばれた文字だけでAPI検索を実行
                 }}
               >
                 <Text style={styles.modalConfirmButtonText}>この文字で検索</Text>
