@@ -1,8 +1,7 @@
 import { useFontSize } from '@/context/FontSizeContext';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useIsFocused } from '@react-navigation/native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -29,9 +28,8 @@ export default function ExploreScreen() {
   const { fontSize } = useFontSize();
 
   // 端末からメモを読み込む
-  const loadMemos = async () => {
-    try {
-      const savedMemos = await AsyncStorage.getItem('dictionary_memos');
+  const loadMemos = () => {
+    return AsyncStorage.getItem('dictionary_memos').then((savedMemos) => {
       if (savedMemos) {
         const parsed: MemoItem[] = JSON.parse(savedMemos);
         // 過去のタグがない古いデータにも空配列を入れて安全にする
@@ -41,9 +39,9 @@ export default function ExploreScreen() {
         }));
         setMemos(updated);
       }
-    } catch (error) {
+    }).catch((error) => {
       console.error('メモの読み込みに失敗しました:', error);
-    }
+    });
   };
 
   // メモを削除する

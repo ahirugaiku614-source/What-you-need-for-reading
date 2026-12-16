@@ -5,8 +5,100 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { router } from 'expo-router';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Button, LayoutChangeEvent, Modal, PanResponder, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+
+function createMemoId() {
+  return Date.now().toString();
+}
+
+type CropBox = { top: number; left: number; width: number; height: number };
+type CropContainerSize = { width: number; height: number };
+
+function createCropResponders(box: CropBox, containerSize: CropContainerSize, setBox: (box: CropBox) => void) {
+  let dragStartBox = { top: 0, left: 0, width: 0, height: 0 };
+
+  // 各ハンドル共通のPanResponder生成関数
+  const createPanResponder = (type: 'tl' | 'tr' | 'bl' | 'br' | 't' | 'b' | 'l' | 'r') => {
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        dragStartBox = { ...box };
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const initial = dragStartBox;
+        const { dx, dy } = gestureState;
+        const container = containerSize;
+        const minSize = 60;
+
+        let newTop = initial.top;
+        let newLeft = initial.left;
+        let newWidth = initial.width;
+        let newHeight = initial.height;
+
+        if (type === 'tl') {
+          const rightLimit = initial.left + initial.width;
+          const bottomLimit = initial.top + initial.height;
+          newLeft = Math.max(0, Math.min(initial.left + dx, rightLimit - minSize));
+          newTop = Math.max(0, Math.min(initial.top + dy, bottomLimit - minSize));
+          newWidth = rightLimit - newLeft;
+          newHeight = bottomLimit - newTop;
+        } else if (type === 'tr') {
+          const bottomLimit = initial.top + initial.height;
+          newTop = Math.max(0, Math.min(initial.top + dy, bottomLimit - minSize));
+          newWidth = Math.max(minSize, Math.min(initial.width + dx, container.width - initial.left));
+          newHeight = bottomLimit - newTop;
+        } else if (type === 'bl') {
+          const rightLimit = initial.left + initial.width;
+          newLeft = Math.max(0, Math.min(initial.left + dx, rightLimit - minSize));
+          newWidth = rightLimit - newLeft;
+          newHeight = Math.max(minSize, Math.min(initial.height + dy, container.height - initial.top));
+        } else if (type === 'br') {
+          newWidth = Math.max(minSize, Math.min(initial.width + dx, container.width - initial.left));
+          newHeight = Math.max(minSize, Math.min(initial.height + dy, container.height - initial.top));
+        } else if (type === 't') {
+          const bottomLimit = initial.top + initial.height;
+          newTop = Math.max(0, Math.min(initial.top + dy, bottomLimit - minSize));
+          newHeight = bottomLimit - newTop;
+        } else if (type === 'b') {
+          newHeight = Math.max(minSize, Math.min(initial.height + dy, container.height - initial.top));
+        } else if (type === 'l') {
+          const rightLimit = initial.left + initial.width;
+          newLeft = Math.max(0, Math.min(initial.left + dx, rightLimit - minSize));
+          newWidth = rightLimit - newLeft;
+        } else if (type === 'r') {
+          newWidth = Math.max(minSize, Math.min(initial.width + dx, container.width - initial.left));
+        }
+
+        setBox({
+          top: newTop,
+          left: newLeft,
+          width: newWidth,
+          height: newHeight,
+        });
+      },
+    });
+  };
+
+  // stableなPanResponderオブジェクトを生成
+  return {
+    responders: {
+      tl: createPanResponder('tl'),
+      tr: createPanResponder('tr'),
+      bl: createPanResponder('bl'),
+      br: createPanResponder('br'),
+      t: createPanResponder('t'),
+      b: createPanResponder('b'),
+      l: createPanResponder('l'),
+      r: createPanResponder('r'),
+    },
+    updateLayout(nextBox: CropBox, nextContainerSize: CropContainerSize) {
+      box = nextBox;
+      containerSize = nextContainerSize;
+    },
+  };
+}
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -42,7 +134,7 @@ export default function CameraScreen() {
   if (currentMode === 'text') {
     try {
       const newMemo = {
-        id: Date.now().toString(),
+        id: createMemoId(),
         word: "（文章抽出）", // 画面で見分けるためのラベル
         reading: "---",       // 文章なので読み方はなし
         meaning: cleanedText,  // 抜き出した文章をセット
@@ -105,7 +197,7 @@ export default function CameraScreen() {
     // モードごとに表示を切り替え
 
     const newMemo={
-      id:Date.now().toString(), //消去するとき用のID
+      id:createMemoId(), //消去するとき用のID
       word:cleanedText,
       reading:possibleReading,
       meaning:extract,
@@ -175,7 +267,7 @@ const getReadingFromYahoo=async(cleanedText:String)=> {
     }
 
     const newMemo = {
-      id: Date.now().toString(),
+      id: createMemoId(),
       word: cleanedText,
       reading: fullReading,
       meaning: "---",
@@ -236,7 +328,7 @@ const callGeminiFallback=async(cleanedText:String)=>{
 
     //AsyncStorageにデータを保存する
     const newMemo = {
-      id: Date.now().toString(),
+      id: createMemoId(),
       word: cleanedText,
       reading: possibleReading,
       meaning: finalMeaning,
@@ -261,13 +353,10 @@ const callGeminiFallback=async(cleanedText:String)=>{
   }
 }
 
-  // 最新状態を保持するRef
-  const boxRef = useRef(box);
-  boxRef.current = box;
-  const containerSizeRef = useRef(containerSize);
-  containerSizeRef.current = containerSize;
-
-  const dragStartBox = useRef({ top: 0, left: 0, width: 0, height: 0 });
+  const [{ responders, updateLayout }] = useState(() => createCropResponders(box, containerSize, setBox));
+  useLayoutEffect(() => {
+    updateLayout(box, containerSize);
+  }, [box, containerSize, updateLayout]);
   const isInitialized = useRef(false);
 
   // コンテナサイズ取得時に枠を中央に配置する
@@ -286,83 +375,6 @@ const callGeminiFallback=async(cleanedText:String)=>{
       isInitialized.current = true;
     }
   };
-
-  // 各ハンドル共通のPanResponder生成関数
-  const createPanResponder = (type: 'tl' | 'tr' | 'bl' | 'br' | 't' | 'b' | 'l' | 'r') => {
-    return PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => {
-        dragStartBox.current = { ...boxRef.current };
-      },
-      onPanResponderMove: (_, gestureState) => {
-        const initial = dragStartBox.current;
-        const { dx, dy } = gestureState;
-        const container = containerSizeRef.current;
-        const minSize = 60;
-
-        let newTop = initial.top;
-        let newLeft = initial.left;
-        let newWidth = initial.width;
-        let newHeight = initial.height;
-
-        if (type === 'tl') {
-          const rightLimit = initial.left + initial.width;
-          const bottomLimit = initial.top + initial.height;
-          newLeft = Math.max(0, Math.min(initial.left + dx, rightLimit - minSize));
-          newTop = Math.max(0, Math.min(initial.top + dy, bottomLimit - minSize));
-          newWidth = rightLimit - newLeft;
-          newHeight = bottomLimit - newTop;
-        } else if (type === 'tr') {
-          const bottomLimit = initial.top + initial.height;
-          newTop = Math.max(0, Math.min(initial.top + dy, bottomLimit - minSize));
-          newWidth = Math.max(minSize, Math.min(initial.width + dx, container.width - initial.left));
-          newHeight = bottomLimit - newTop;
-        } else if (type === 'bl') {
-          const rightLimit = initial.left + initial.width;
-          newLeft = Math.max(0, Math.min(initial.left + dx, rightLimit - minSize));
-          newWidth = rightLimit - newLeft;
-          newHeight = Math.max(minSize, Math.min(initial.height + dy, container.height - initial.top));
-        } else if (type === 'br') {
-          newWidth = Math.max(minSize, Math.min(initial.width + dx, container.width - initial.left));
-          newHeight = Math.max(minSize, Math.min(initial.height + dy, container.height - initial.top));
-        } else if (type === 't') {
-          const bottomLimit = initial.top + initial.height;
-          newTop = Math.max(0, Math.min(initial.top + dy, bottomLimit - minSize));
-          newHeight = bottomLimit - newTop;
-        } else if (type === 'b') {
-          newHeight = Math.max(minSize, Math.min(initial.height + dy, container.height - initial.top));
-        } else if (type === 'l') {
-          const rightLimit = initial.left + initial.width;
-          newLeft = Math.max(0, Math.min(initial.left + dx, rightLimit - minSize));
-          newWidth = rightLimit - newLeft;
-        } else if (type === 'r') {
-          newWidth = Math.max(minSize, Math.min(initial.width + dx, container.width - initial.left));
-        }
-
-        setBox({
-          top: newTop,
-          left: newLeft,
-          width: newWidth,
-          height: newHeight,
-        });
-      },
-    });
-  };
-
-  // stableなPanResponderオブジェクトを生成
-  const responders = useMemo(() => {
-    return {
-      tl: createPanResponder('tl'),
-      tr: createPanResponder('tr'),
-      bl: createPanResponder('bl'),
-      br: createPanResponder('br'),
-      t: createPanResponder('t'),
-      b: createPanResponder('b'),
-      l: createPanResponder('l'),
-      r: createPanResponder('r'),
-    };
-  }, []);
 
   if (!permission) return <View />;
   if (!permission.granted) {
