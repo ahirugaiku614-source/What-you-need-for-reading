@@ -1,10 +1,12 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { enableLegacyHeaderAppearance, Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { FontSizeProvider } from '@/context/FontSizeContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+
+enableLegacyHeaderAppearance();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
